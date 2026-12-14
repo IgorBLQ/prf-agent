@@ -23,3 +23,10 @@ uv sync
 uv run pre-commit install
 uv run pytest
 ```
+
+### Commit messages
+
+Commits follow [Conventional Commits](https://www.conventionalcommits.org):
+`<type>(<scope>): <description>`, in English, lowercase, at most 72 characters and with no final
+period, such as `feat(tools): wrap the drift measures as a tool`. The `commit-msg` hook checks each
+commit on your machine, and CI checks every commit of a pull request.

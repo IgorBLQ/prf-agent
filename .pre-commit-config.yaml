@@ -1,4 +1,5 @@
 # Install the hooks once per clone, from backend/:  uv run pre-commit install
+default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -28,3 +29,9 @@ repos:
         types: [python]
         files: ^backend/
         pass_filenames: false
+
+      - id: commit-msg-lint
+        name: commit message follows the project convention
+        entry: uv run --project backend python backend/scripts/commit_msg_lint.py
+        language: system
+        stages: [commit-msg]
