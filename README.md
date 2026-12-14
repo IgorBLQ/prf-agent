@@ -4,7 +4,7 @@ Ask questions about the PRF open accident data in plain language. A local LLM se
 [Ollama](https://ollama.com) answers by calling [prf-qa](https://github.com/IgorBLQ/prf-qa) as
 typed tools, coordinated by a small planner/analyst/reviewer orchestrator.
 
-Work in progress: see the [roadmap](https://github.com/IgorBLQ/prf-agent/issues).
+Work in progress: see the [roadmap](https://github.com/IgorBLQ/prf-agent/issues)
 
 ## Layout
 
