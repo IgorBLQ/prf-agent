@@ -9,7 +9,7 @@ from prf_qa.checks import run_checks
 from prf_agent.data import Dataset
 from prf_agent.tools import TOOLS, Registry, as_level
 
-NAMES = ["quality_check", "drift_between", "change_points", "quality_report"]
+NAMES = ["quality_check", "drift_between", "change_points", "quality_report", "query"]
 
 
 def keys(schema: Any) -> set[str]:
@@ -19,6 +19,10 @@ def keys(schema: Any) -> set[str]:
     if isinstance(schema, list):
         return {key for value in schema for key in keys(value)}
     return set()
+
+
+def optional(parameters: dict[str, Any]) -> set[str]:
+    return set(parameters["properties"]) - set(parameters["required"])
 
 
 @pytest.fixture
@@ -52,7 +56,8 @@ def test_schemas_have_the_ollama_shape(tool: Any) -> None:
     parameters = schema["function"]["parameters"]
     assert parameters["type"] == "object"
     assert parameters["additionalProperties"] is False
-    assert set(parameters["required"]) == set(parameters["properties"])
+    assert set(parameters["required"]) <= set(parameters["properties"])
+    assert all("default" in parameters["properties"][name] for name in optional(parameters))
     assert "title" not in keys(schema)
     assert "$ref" not in keys(schema)
 
@@ -128,6 +133,7 @@ def test_quality_report_is_the_prf_qa_report(registry: Registry, two_years: Data
         ("drift_between", {"before": 2020, "after": 2019}),
         ("change_points", {"years": [2019]}),
         ("quality_report", {"years": [2019]}),
+        ("query", {"years": [2019, 2020], "group_by": ["year", "uf"]}),
     ],
 )
 def test_results_are_json(registry: Registry, name: str, arguments: dict[str, Any]) -> None:
