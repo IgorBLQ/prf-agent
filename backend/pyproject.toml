@@ -15,12 +15,15 @@ prf-qa = { git = "https://github.com/IgorBLQ/prf-qa", tag = "v0.1.0" }
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.173.3",
+    "jsonschema>=4.26.0",
     "mypy>=2.4.1",
     "pandas-stubs>=3.1.2.261202",
     "pre-commit>=4.7.0",
     "pytest>=8.3",
     "pytest-cov>=6.0",
     "ruff>=0.17.7",
+    "types-jsonschema>=4.26.0.20261006",
 ]
 
 [build-system]
