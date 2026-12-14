@@ -15,6 +15,7 @@ prf-qa = { git = "https://github.com/IgorBLQ/prf-qa", tag = "v0.1.0" }
 [dependency-groups]
 dev = [
     "mypy>=2.4.1",
+    "pandas-stubs>=3.1.2.261202",
     "pre-commit>=4.7.0",
     "pytest>=8.3",
     "pytest-cov>=6.0",
