@@ -14,7 +14,7 @@ from typing import Annotated, Any, Literal, Self, get_args
 import pandas as pd
 from prf_qa import adwin, drift, report
 from prf_qa.checks import run_checks
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator, model_validator
 
 from prf_agent.data import Dataset, YearNotAvailableError
 
@@ -126,6 +126,12 @@ class QueryArgs(Args):
     top: int = Field(
         default=10, ge=1, le=MAX_TOP, description="How many groups to return, largest first."
     )
+
+    @field_validator("group_by")
+    @classmethod
+    def once_each(cls, columns: list[GroupColumn]) -> list[GroupColumn]:
+        """Grouping twice by the same column means grouping once by it."""
+        return list(dict.fromkeys(columns))
 
 
 class RuleOutcome(BaseModel):
