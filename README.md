@@ -24,6 +24,22 @@ uv run pre-commit install
 uv run pytest
 ```
 
+### Tool schemas
+
+The tool schemas are the contract with the model, so a copy of them is kept in
+`backend/tests/snapshots/tool_schemas.json` and the tests fail when they change. After changing a
+tool on purpose, update the copy from `backend/` and commit it with the change:
+
+```bash
+UPDATE_SNAPSHOTS=1 uv run pytest tests/test_contract.py
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:UPDATE_SNAPSHOTS = 1; uv run pytest tests/test_contract.py; Remove-Item Env:UPDATE_SNAPSHOTS
+```
+
 ### Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org):

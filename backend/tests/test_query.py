@@ -85,6 +85,13 @@ def test_group_by_two_columns(registry: Registry) -> None:
     assert sum(row["value"] for row in result["rows"]) == 300
 
 
+def test_a_repeated_group_by_column_counts_once(registry: Registry) -> None:
+    result = ask(registry, group_by=["uf", "uf"], top=1)
+
+    assert result["group_by"] == ["uf"]
+    assert result["rows"] == [{"group": {"uf": "MG"}, "value": 39}]
+
+
 def test_group_by_parts_of_the_time(registry: Registry) -> None:
     by_month = ask(registry, group_by=["month"], top=12)
     by_hour = ask(registry, group_by=["hour"], top=24)
