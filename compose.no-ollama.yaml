@@ -1,0 +1,19 @@
+# Leaves the Ollama containers out, for an Ollama installed on this computer (it can use the
+# graphics card) or for the demo model:
+#   docker compose -f compose.yaml -f compose.no-ollama.yaml up --build
+services:
+  ollama:
+    profiles: [bundled]
+
+  ollama-pull:
+    profiles: [bundled]
+
+  backend:
+    environment:
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    depends_on:
+      ollama-pull:
+        condition: service_completed_successfully
+        required: false
