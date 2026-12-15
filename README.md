@@ -9,12 +9,39 @@ typed tools, coordinated by a small planner/analyst/reviewer orchestrator.
 
 Work in progress: see the [roadmap](https://github.com/IgorBLQ/prf-agent/issues).
 
+## Run it with Docker
+
+Download some years of PRF data into `data/raw`, then start everything:
+
+```bash
+uv run --project backend prf-qa download 2019-2021
+docker compose up --build
+```
+
+Open <http://localhost:3000>. The first start downloads the model (`qwen2.5:3b`, 1.9 GB) into a
+volume. The containers wait for each other: Ollama, the model, the API and then the chat. If the
+API stays unhealthy, <http://localhost:8000/health> says what is missing.
+
+To change the model, the ports or the data folder, copy `.env.example` to `.env`.
+
+On Windows and macOS, Ollama in Docker may not reach the graphics card. To use an
+[Ollama installed on the computer](https://ollama.com/download) instead, pull the model there and
+leave the Ollama containers out:
+
+```bash
+ollama pull qwen2.5:3b
+docker compose -f compose.yaml -f compose.no-ollama.yaml up --build
+```
+
+The same command with `LLM=fake` in `.env` runs the demo model, with no Ollama at all.
+
 ## Layout
 
 | Folder | What lives there |
 |---|---|
 | `backend/` | Python package `prf_agent`: tools, orchestrator and FastAPI app |
 | `frontend/` | Next.js chat that shows the answer and the trace of every step |
+| `compose.yaml` | Ollama, the API and the chat together |
 
 ## Development
 
