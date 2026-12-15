@@ -12,12 +12,12 @@ interface Props {
 
 export function Examples({ disabled, onPick }: Props) {
   return (
-    <div className="examples" aria-label="Perguntas de exemplo">
+    <section className="examples" aria-label="Perguntas de exemplo">
       {EXAMPLES.map((question) => (
         <button key={question} type="button" disabled={disabled} onClick={() => onPick(question)}>
           {question}
         </button>
       ))}
-    </div>
+    </section>
   );
 }
