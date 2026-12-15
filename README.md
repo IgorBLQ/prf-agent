@@ -24,6 +24,41 @@ uv run pre-commit install
 uv run pytest
 ```
 
+### Run the API
+
+The API reads its settings from environment variables:
+
+| Variable | Default | What it sets |
+|---|---|---|
+| `LLM` | `ollama` | `ollama` for the real model, `fake` for a rule-based demo model that needs no Ollama |
+| `OLLAMA_URL` | `http://localhost:11434` | Where Ollama listens |
+| `OLLAMA_MODEL` | `qwen2.5:3b` | Which model answers |
+| `OLLAMA_TIMEOUT` | `120` | Seconds to wait for one reply |
+| `DATA_DIR` | `data/raw` | Folder with the `datatranYYYY.zip` files of the PRF |
+| `MAX_STEPS` | `6` | Model calls the analyst may make per attempt |
+
+From `backend/`, with the demo model and the test data:
+
+```bash
+LLM=fake DATA_DIR=tests/fixtures uv run uvicorn prf_agent.api:app --reload
+```
+
+On Windows PowerShell:
+
+```powershell
+$env:LLM = "fake"; $env:DATA_DIR = "tests/fixtures"; uv run uvicorn prf_agent.api:app --reload
+```
+
+Then open <http://localhost:8000/docs>, or ask a question:
+
+```bash
+curl -X POST localhost:8000/chat -H "content-type: application/json" \
+  -d '{"question": "Quantos acidentes houve em 2019?"}'
+```
+
+`POST /chat` returns the answer, the plan, the reviewer's verdict and the trace of every step.
+`GET /health` checks the data folder and the model, and answers 503 when one of them is not ready.
+
 ### Tool schemas
 
 The tool schemas are the contract with the model, so a copy of them is kept in
@@ -33,6 +68,9 @@ tool on purpose, update the copy from `backend/` and commit it with the change:
 ```bash
 UPDATE_SNAPSHOTS=1 uv run pytest tests/test_contract.py
 ```
+
+The same goes for the API schema in `backend/tests/snapshots/openapi.json`, the contract with the
+front-end: update it with `tests/test_api.py` in place of `tests/test_contract.py`.
 
 On Windows PowerShell:
 
