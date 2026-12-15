@@ -1,0 +1,43 @@
+name: Compose
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# The demo model and the test data: no Ollama and no download of PRF files.
+env:
+  COMPOSE_FILE: compose.yaml:compose.no-ollama.yaml
+  LLM: fake
+  PRF_DATA: ./backend/tests/fixtures
+
+jobs:
+  smoke:
+    name: Compose smoke test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the full compose file, with Ollama
+        run: docker compose -f compose.yaml config --quiet
+      - name: Build the images
+        run: docker compose build
+      - name: Start the stack and wait until it is healthy
+        run: docker compose up --detach --wait --wait-timeout 120
+      - name: Ask one question through the web app
+        run: python3 backend/scripts/smoke_compose.py
+      - name: Show the state and the logs of a failure
+        if: failure()
+        run: |
+          docker compose ps --all
+          docker compose logs
+      - name: Stop the stack
+        if: always()
+        run: docker compose down --volumes
