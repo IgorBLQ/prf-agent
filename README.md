@@ -13,7 +13,7 @@ Work in progress: see the [roadmap](https://github.com/IgorBLQ/prf-agent/issues)
 | Folder | What lives there |
 |---|---|
 | `backend/` | Python package `prf_agent`: tools, orchestrator and FastAPI app |
-| `frontend/` | Next.js chat with the trace of tool calls |
+| `frontend/` | Next.js chat that shows the answer and the trace of every step |
 
 ## Development
 
@@ -58,6 +58,20 @@ curl -X POST localhost:8000/chat -H "content-type: application/json" \
 
 `POST /chat` returns the answer, the plan, the reviewer's verdict and the trace of every step.
 `GET /health` checks the data folder and the model, and answers 503 when one of them is not ready.
+
+### Run the web app
+
+The chat needs Node.js 22 or newer and the API running. From `frontend/`:
+
+```bash
+npm install
+npm run dev
+```
+
+Open <http://localhost:3000>. The web app forwards questions to the API at `API_URL`
+(default `http://localhost:8000`); copy `.env.example` to `.env.local` to change it. Each answer
+shows whether the reviewer checked it, and the trace lists the plan, every model and tool call
+with its arguments, and the reviewer's verdict.
 
 ### Tool schemas
 
