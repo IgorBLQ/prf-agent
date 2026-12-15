@@ -1,0 +1,261 @@
+:root {
+  --ink: #1d2730;
+  --muted: #5b6874;
+  --line: #d9dee3;
+  --paper: #ffffff;
+  --wash: #f4f6f8;
+  --accent: #0f5c6e;
+  --good: #1d6b3a;
+  --bad: #9b2c2c;
+  --warn: #8a5a00;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
+  background: var(--wash);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.chat {
+  max-width: 52rem;
+  min-height: 100vh;
+  margin: 0 auto;
+  padding: 2rem 1rem 7rem;
+}
+
+.masthead h1 {
+  margin: 0;
+  color: var(--accent);
+  font-size: 1.75rem;
+}
+
+.masthead p {
+  margin: 0.4rem 0 1.5rem;
+  color: var(--muted);
+}
+
+.examples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.examples button {
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--accent);
+}
+
+.examples button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.turn {
+  margin: 1.5rem 0;
+}
+
+.question {
+  margin: 0 0 0.5rem auto;
+  width: fit-content;
+  max-width: 80%;
+  padding: 0.6rem 0.9rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: var(--accent);
+  color: white;
+}
+
+.answer {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--muted);
+  border-radius: 0.5rem;
+  background: var(--paper);
+}
+
+.answer-approved {
+  border-left-color: var(--good);
+}
+
+.answer-rejected,
+.answer-model_error {
+  border-left-color: var(--bad);
+}
+
+.answer-step_limit {
+  border-left-color: var(--warn);
+}
+
+.badge {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.answer-approved .badge {
+  color: var(--good);
+}
+
+.answer-rejected .badge,
+.answer-model_error .badge {
+  color: var(--bad);
+}
+
+.answer-text {
+  margin: 0 0 0.5rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+.answer-error,
+.failure {
+  color: var(--bad);
+}
+
+.review {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.details summary {
+  color: var(--accent);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.plan h3 {
+  margin: 0.8rem 0 0.3rem;
+  font-size: 0.9rem;
+}
+
+.plan ol {
+  margin: 0;
+  padding-left: 1.3rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.trace {
+  margin: 0.8rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 1.8rem 6.5rem 5.5rem 1fr auto;
+  gap: 0.5rem;
+  padding: 0.4rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.step-index,
+.step-time,
+.step-kind {
+  color: var(--muted);
+}
+
+.step-role {
+  font-weight: 600;
+}
+
+.step-what {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+.step-error-text {
+  display: block;
+  color: var(--bad);
+}
+
+.thinking {
+  color: var(--muted);
+}
+
+.thinking button,
+.failure button {
+  margin-left: 0.6rem;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.3rem;
+  background: var(--paper);
+}
+
+.ask {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: flex;
+  gap: 0.5rem;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1rem;
+  background: var(--wash);
+}
+
+.ask input {
+  flex: 1;
+  padding: 0.75rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  font: inherit;
+}
+
+.ask input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.ask button {
+  padding: 0 1.2rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: white;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 40rem) {
+  .step {
+    grid-template-columns: 1.5rem 1fr auto;
+  }
+
+  .step-kind {
+    display: none;
+  }
+
+  .step-what {
+    grid-column: 2 / -1;
+  }
+}
