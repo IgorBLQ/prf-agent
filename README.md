@@ -1,6 +1,7 @@
 # prf-agent
 
 [![Tests](https://github.com/IgorBLQ/prf-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/IgorBLQ/prf-agent/actions/workflows/tests.yml)
+[![Web](https://github.com/IgorBLQ/prf-agent/actions/workflows/web.yml/badge.svg)](https://github.com/IgorBLQ/prf-agent/actions/workflows/web.yml)
 
 Ask questions about the PRF open accident data in plain language. A local LLM served by
 [Ollama](https://ollama.com) answers by calling [prf-qa](https://github.com/IgorBLQ/prf-qa) as
@@ -72,6 +73,21 @@ Open <http://localhost:3000>. The web app forwards questions to the API at `API_
 (default `http://localhost:8000`); copy `.env.example` to `.env.local` to change it. Each answer
 shows whether the reviewer checked it, and the trace lists the plan, every model and tool call
 with its arguments, and the reviewer's verdict.
+
+### Test the web app
+
+From `frontend/`:
+
+```bash
+npm run lint       # Biome: lint and format; `npm run format` fixes what it can
+npm run typecheck
+npm test           # Vitest and Testing Library, with coverage
+npx playwright install chromium   # once
+npm run e2e        # Playwright on the production build, with the API mocked
+```
+
+`tests/contract.test.ts` compares the types of the web app with the API schema in
+`backend/tests/snapshots/openapi.json`, so a field changed on one side only fails the tests.
 
 ### Tool schemas
 
