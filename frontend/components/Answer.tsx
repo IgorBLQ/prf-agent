@@ -35,6 +35,7 @@ export function Answer({ result }: { result: ChatResponse }) {
             <h3>Plano</h3>
             <ol>
               {result.plan.map((step, index) => (
+                // biome-ignore lint/suspicious/noArrayIndexKey: a plan never changes or reorders
                 <li key={index}>{step}</li>
               ))}
             </ol>
