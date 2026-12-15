@@ -82,7 +82,7 @@ def test_numbers_without_any_tool_are_rejected() -> None:
     review = check(QUESTION, "There were 300 accidents.", [], [])
 
     assert not review.approved
-    assert review.reason == "the answer has numbers but no tool was called"
+    assert review.reason == "the answer has numbers but no tool call succeeded"
 
 
 def test_a_tool_that_answers_differently_the_second_time_is_rejected(
@@ -135,3 +135,23 @@ def test_the_years_of_a_drift_comparison_are_allowed() -> None:
     evidence = [ToolRun("drift_between", {"before": 2019, "after": 2020}, {"changed": []})]
 
     assert verdict("No column changed from 2019 to 2020.", evidence) is None
+
+
+def test_failed_calls_are_not_run_again(registry: Registry, evidence: list[ToolRun]) -> None:
+    failed = runs(registry, ("forecast", {"years": [2019]}), ("query", {"years": [2030]}))
+    trace = Trace()
+
+    review = Reviewer(registry).run(QUESTION, "300 in 2019.", [*failed, *evidence], trace)
+
+    assert review.approved
+    assert [step.arguments for step in trace.steps if step.kind == "tool"] == [
+        run.arguments for run in evidence
+    ]
+
+
+def test_an_answer_backed_only_by_failed_calls_is_rejected(registry: Registry) -> None:
+    failed = runs(registry, ("query", {"years": [2030]}))
+
+    review = Reviewer(registry).run(QUESTION, "There were 300.", failed, Trace())
+
+    assert review.reason == "the answer has numbers but no tool call succeeded"

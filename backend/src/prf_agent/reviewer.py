@@ -1,9 +1,10 @@
 """The reviewer: checks every number of an answer against the tools, in code.
 
-It runs again each tool the analyst used and collects every number in the results. A number of
-the answer must be one of them (allowing the rounding of the answer, and shares written as
-percentages), a year of the arguments, or a number of the question. Anything else is a number the
-model made up, and the answer is rejected. No model takes part: the check is the same every time.
+It runs again each tool call of the analyst that succeeded and collects every number in the
+results. A number of the answer must be one of them (allowing the rounding of the answer, and
+shares written as percentages), a year of the arguments, or a number of the question. Anything
+else is a number the model made up, and the answer is rejected. No model takes part: the check is
+the same every time.
 """
 
 import math
@@ -37,8 +38,10 @@ class Reviewer:
         self._clock = clock
 
     def run(self, question: str, answer: str, tool_runs: list[ToolRun], trace: Trace) -> Review:
+        # A call that failed returned no numbers, so it is no evidence and is not run again.
+        evidence = [run for run in tool_runs if "error" not in run.result]
         results = []
-        for run in tool_runs:
+        for run in evidence:
             start = self._clock()
             result = self.registry.call(run.name, run.arguments)
             trace.tool(
@@ -51,7 +54,7 @@ class Reviewer:
             )
             results.append(result)
         start = self._clock()
-        review = check(question, answer, tool_runs, results)
+        review = check(question, answer, evidence, results)
         verdict = "approved" if review.approved else "rejected"
         trace.review(
             self.role,
@@ -81,7 +84,7 @@ def check(
             text = text.replace(value, " ")
     numbers = NUMBER.findall(text)
     if numbers and not tool_runs:
-        return Review(False, numbers, numbers, "the answer has numbers but no tool was called")
+        return Review(False, numbers, numbers, "the answer has numbers but no tool call succeeded")
 
     known = [value for value in _walk(results) if _is_number(value)]
     allowed: set[float] = set(_years(tool_runs))
