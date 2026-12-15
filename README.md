@@ -2,6 +2,7 @@
 
 [![Tests](https://github.com/IgorBLQ/prf-agent/actions/workflows/tests.yml/badge.svg)](https://github.com/IgorBLQ/prf-agent/actions/workflows/tests.yml)
 [![Web](https://github.com/IgorBLQ/prf-agent/actions/workflows/web.yml/badge.svg)](https://github.com/IgorBLQ/prf-agent/actions/workflows/web.yml)
+[![Compose](https://github.com/IgorBLQ/prf-agent/actions/workflows/compose.yml/badge.svg)](https://github.com/IgorBLQ/prf-agent/actions/workflows/compose.yml)
 
 Ask questions about the PRF open accident data in plain language. A local LLM served by
 [Ollama](https://ollama.com) answers by calling [prf-qa](https://github.com/IgorBLQ/prf-qa) as
@@ -115,6 +116,18 @@ npm run e2e        # Playwright on the production build, with the API mocked
 
 `tests/contract.test.ts` compares the types of the web app with the API schema in
 `backend/tests/snapshots/openapi.json`, so a field changed on one side only fails the tests.
+
+### Smoke test the compose stack
+
+CI builds the images, starts the stack with the demo model and the test data, and asks one
+question through the web app. To do the same on your machine:
+
+```bash
+export LLM=fake PRF_DATA=./backend/tests/fixtures
+docker compose -f compose.yaml -f compose.no-ollama.yaml up --build --detach --wait
+python3 backend/scripts/smoke_compose.py
+docker compose -f compose.yaml -f compose.no-ollama.yaml down
+```
 
 ### Tool schemas
 
