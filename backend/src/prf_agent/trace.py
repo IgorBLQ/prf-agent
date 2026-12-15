@@ -10,7 +10,7 @@ from typing import Any, Literal
 
 logger = logging.getLogger("prf_agent.trace")
 
-Kind = Literal["model", "tool"]
+Kind = Literal["model", "tool", "review"]
 
 
 @dataclass(frozen=True)
@@ -20,7 +20,8 @@ class Step:
     role: str
     kind: Kind
     duration_ms: float
-    #: For model steps: the text of the reply and the tools it asked for.
+    #: For model steps: the text of the reply and the tools it asked for. For review steps: the
+    #: verdict.
     content: str = ""
     tool_calls: list[str] = field(default_factory=list)
     #: For tool steps: what was called and how big the result was.
@@ -70,6 +71,12 @@ class Trace:
             error=error,
         )
 
+    def review(self, role: str, duration_ms: float, verdict: str, error: str | None = None) -> Step:
+        """A check made in code, such as the reviewer's verdict on an answer."""
+        return self._add(
+            role=role, kind="review", duration_ms=duration_ms, content=verdict, error=error
+        )
+
     def as_dicts(self) -> list[dict[str, Any]]:
         """The steps as JSON data, for the API."""
         return [asdict(step) for step in self.steps]
@@ -85,6 +92,8 @@ def _describe(step: Step) -> str:
     head = f"step {step.index} {step.role} {step.kind} {step.duration_ms:.0f} ms"
     if step.kind == "tool":
         body = f"{step.tool}({step.arguments}) -> {step.result_chars} chars"
+    elif step.kind == "review":
+        body = step.content
     elif step.tool_calls:
         body = "calls " + ", ".join(step.tool_calls)
     else:
