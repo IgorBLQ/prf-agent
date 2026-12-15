@@ -1,0 +1,20 @@
+{
+  "request": {
+    "model": "no-such-model:latest",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello."
+      }
+    ],
+    "tools": [],
+    "stream": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "status": 404,
+  "response": {
+    "error": "model 'no-such-model:latest' not found"
+  }
+}

@@ -6,6 +6,7 @@ license = "MIT"
 authors = [{ name = "Igor Barros" }]
 requires-python = ">=3.12"
 dependencies = [
+    "httpx>=0.29.0",
     "prf-qa",
     "pydantic>=2.14.4",
 ]

@@ -1,0 +1,261 @@
+{
+  "request": {
+    "model": "qwen2.5:0.5b",
+    "messages": [
+      {
+        "role": "system",
+        "content": "You answer questions about Brazilian federal highway accident data. Use the tools."
+      },
+      {
+        "role": "user",
+        "content": "How many accidents were there in each state in 2019?"
+      }
+    ],
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "quality_check",
+          "description": "Run the data quality rules on the accident data of some years. Returns, for each year, how many rows break each rule (missing values, duplicates, coordinates outside Brazil, impossible km, wrong dates or weekdays, sums that do not add up).",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "years": {
+                "description": "Years of the PRF accident data, such as [2019, 2020].",
+                "items": {
+                  "maximum": 2100,
+                  "minimum": 2007,
+                  "type": "integer"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "years"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "drift_between",
+          "description": "Measure how the accident data changed from one year to another: PSI for categorical columns and the KS statistic for numeric ones, each with a level of none, moderate or high. Use it to answer which columns or years drifted.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "before": {
+                "description": "The earlier year, such as 2019.",
+                "maximum": 2100,
+                "minimum": 2007,
+                "type": "integer"
+              },
+              "after": {
+                "description": "The later year, such as 2020.",
+                "maximum": 2100,
+                "minimum": 2007,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "change_points",
+          "description": "Find the days where the daily number of accidents, of deaths or the share of fatal accidents changed level, with ADWIN, over the given years.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "years": {
+                "description": "Years of the PRF accident data, such as [2019, 2020].",
+                "items": {
+                  "maximum": 2100,
+                  "minimum": 2007,
+                  "type": "integer"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "years"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "quality_report",
+          "description": "Write the full Markdown report of quality rules, drift between consecutive years and change points for the given years. Long: prefer the other tools for short answers.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "years": {
+                "description": "Years of the PRF accident data, such as [2019, 2020].",
+                "items": {
+                  "maximum": 2100,
+                  "minimum": 2007,
+                  "type": "integer"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              }
+            },
+            "required": [
+              "years"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "type": "function",
+        "function": {
+          "name": "query",
+          "description": "Count accidents, or add up their deaths, injured, seriously injured, people or vehicles, over some years. Filter by column values and group by up to two columns, including year, month and hour. Use it for questions such as deaths per state in 2023, the most common causes of fatal accidents or accidents per hour of the day.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "years": {
+                "description": "Years of the PRF accident data, such as [2023].",
+                "items": {
+                  "maximum": 2100,
+                  "minimum": 2007,
+                  "type": "integer"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "type": "array"
+              },
+              "metric": {
+                "default": "accidents",
+                "description": "What to add up: the number of accidents, or the deaths, injured, seriously injured, people or vehicles involved in them.",
+                "enum": [
+                  "accidents",
+                  "deaths",
+                  "injured",
+                  "seriously_injured",
+                  "people",
+                  "vehicles"
+                ],
+                "type": "string"
+              },
+              "group_by": {
+                "default": [],
+                "description": "Up to two columns to group by, such as [\"uf\"] or [\"year\", \"tipo_acidente\"]. Empty for a single total.",
+                "items": {
+                  "enum": [
+                    "uf",
+                    "br",
+                    "municipio",
+                    "dia_semana",
+                    "causa_acidente",
+                    "tipo_acidente",
+                    "classificacao_acidente",
+                    "fase_dia",
+                    "sentido_via",
+                    "condicao_metereologica",
+                    "tipo_pista",
+                    "tracado_via",
+                    "year",
+                    "month",
+                    "hour"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 2,
+                "type": "array"
+              },
+              "filters": {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "default": {},
+                "description": "Keep only rows where each column has the given value, such as {\"uf\": \"PE\", \"classificacao_acidente\": \"com vítimas fatais\"}. Case and accents are ignored. Columns: uf, br, municipio, dia_semana, causa_acidente, tipo_acidente, classificacao_acidente, fase_dia, sentido_via, condicao_metereologica, tipo_pista, tracado_via.",
+                "maxProperties": 5,
+                "propertyNames": {
+                  "enum": [
+                    "uf",
+                    "br",
+                    "municipio",
+                    "dia_semana",
+                    "causa_acidente",
+                    "tipo_acidente",
+                    "classificacao_acidente",
+                    "fase_dia",
+                    "sentido_via",
+                    "condicao_metereologica",
+                    "tipo_pista",
+                    "tracado_via"
+                  ]
+                },
+                "type": "object"
+              },
+              "top": {
+                "default": 10,
+                "description": "How many groups to return, largest first.",
+                "maximum": 50,
+                "minimum": 1,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "years"
+            ],
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "stream": false,
+    "options": {
+      "temperature": 0
+    }
+  },
+  "status": 200,
+  "response": {
+    "model": "qwen2.5:0.5b",
+    "created_at": "2026-12-15T00:02:49.006618344Z",
+    "message": {
+      "role": "assistant",
+      "content": "",
+      "tool_calls": [
+        {
+          "id": "call_tzln0zht",
+          "function": {
+            "index": 0,
+            "name": "change_points",
+            "arguments": {
+              "years": [
+                2019
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "done": true,
+    "done_reason": "stop",
+    "total_duration": 445141470,
+    "load_duration": 825018,
+    "prompt_eval_count": 1165,
+    "prompt_eval_cached_count": 1164,
+    "prompt_eval_duration": 18885000,
+    "eval_count": 24,
+    "eval_duration": 416393000
+  }
+}
