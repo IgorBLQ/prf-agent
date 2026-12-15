@@ -1,2 +1,5 @@
 next-env.d.ts
 *.tsbuildinfo
+coverage/
+playwright-report/
+test-results/

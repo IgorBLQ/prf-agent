@@ -1,0 +1,18 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.11/schema.json",
+  "files": {
+    "includes": [
+      "**",
+      "!.next",
+      "!coverage",
+      "!playwright-report",
+      "!test-results",
+      "!next-env.d.ts"
+    ]
+  },
+  "formatter": { "indentStyle": "space", "indentWidth": 2, "lineWidth": 100 },
+  "linter": {
+    "domains": { "next": "recommended", "react": "recommended", "test": "recommended" },
+    "rules": { "style": { "noDescendingSpecificity": "off" } }
+  }
+}
