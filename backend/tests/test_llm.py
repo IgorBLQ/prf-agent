@@ -1,4 +1,5 @@
 import json
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -223,3 +224,45 @@ def test_the_script_runs_out() -> None:
 
     with pytest.raises(ScriptExhaustedError, match="has 1 replies and was asked for another"):
         model.chat(QUESTION, [])
+
+
+def _raise(error: Exception) -> Callable[[httpx.Request], httpx.Response]:
+    def handler(request: httpx.Request) -> httpx.Response:
+        raise error
+
+    return handler
+
+
+def models_client(handler: Callable[[httpx.Request], httpx.Response]) -> OllamaChat:
+    transport = httpx.MockTransport(handler)
+    return OllamaChat(
+        "qwen2.5:3b", client=httpx.Client(base_url="http://ollama", transport=transport)
+    )
+
+
+def test_models_lists_the_pulled_models() -> None:
+    def handler(request: httpx.Request) -> httpx.Response:
+        assert (request.method, request.url.path) == ("GET", "/api/tags")
+        return httpx.Response(200, json={"models": [{"name": "qwen2.5:3b", "size": 1}]})
+
+    assert models_client(handler).models() == ["qwen2.5:3b"]
+
+
+@pytest.mark.parametrize(
+    ("handler", "error", "message"),
+    [
+        (lambda request: httpx.Response(200, text="<html>"), LLMResponseError, "not a model list"),
+        (
+            lambda request: httpx.Response(500, json={"error": "boom"}),
+            LLMResponseError,
+            "500: boom",
+        ),
+        (_raise(httpx.ReadTimeout("slow")), LLMTimeoutError, "in time"),
+        (_raise(httpx.ConnectError("refused")), LLMUnavailableError, "cannot reach Ollama"),
+    ],
+)
+def test_models_failures_are_typed(
+    handler: Callable[[httpx.Request], httpx.Response], error: type[Exception], message: str
+) -> None:
+    with pytest.raises(error, match=message):
+        models_client(handler).models()

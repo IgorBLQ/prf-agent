@@ -109,6 +109,24 @@ class OllamaChat:
             raise LLMUnavailableError(f"cannot reach Ollama: {error}") from error
         return parse_reply(response)
 
+    def models(self) -> list[str]:
+        """The models the Ollama server has pulled, from ``GET /api/tags``."""
+        try:
+            response = self._client.get("/api/tags")
+            response.raise_for_status()
+        except httpx.TimeoutException as error:
+            raise LLMTimeoutError("Ollama did not list its models in time") from error
+        except httpx.HTTPStatusError as error:
+            raise LLMResponseError(
+                f"Ollama answered {error.response.status_code}: {_error_text(error.response)}"
+            ) from error
+        except httpx.TransportError as error:
+            raise LLMUnavailableError(f"cannot reach Ollama: {error}") from error
+        try:
+            return [str(model["name"]) for model in response.json()["models"]]
+        except (ValueError, KeyError, TypeError) as error:
+            raise LLMResponseError(f"not a model list: {response.text[:200]!r}") from error
+
     def close(self) -> None:
         self._client.close()
 
