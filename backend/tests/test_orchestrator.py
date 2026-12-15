@@ -104,7 +104,7 @@ def test_a_made_up_number_without_tools_is_rejected(dataset: Dataset) -> None:
     outcome = orchestrator(model, dataset).run("Q")
 
     assert outcome.status == "rejected"
-    assert outcome.error == "the answer has numbers but no tool was called"
+    assert outcome.error == "the answer has numbers but no tool call succeeded"
 
 
 def test_the_step_limit_stops_the_run_without_a_review(dataset: Dataset) -> None:
